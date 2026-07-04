@@ -1,0 +1,27 @@
+# Virtual Environment
+.venv/
+env/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Environment Variables / Secrets
+.env
+.env.local
+.env.*
+
+# OS generated files
+.DS_Store
+
+# IDEs / Editors
+.vscode/
+.idea/
+
+# Application Data (Optional: ignore local databases)
+data/chroma/
+data/bm25_corpus.pkl

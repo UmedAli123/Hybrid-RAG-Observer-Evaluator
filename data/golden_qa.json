@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "question": "What is the Model Regression Detection System?",
+    "expected_answer": "It is a CI/CD-style pipeline that continuously tests LLM features against a golden dataset on prompt/model changes, detecting quality regressions and sending Slack alerts.",
+    "expected_sources": [
+      "BASWE__15_AI_Engineering_Projects_Guide.docx"
+    ]
+  },
+  {
+    "id": 2,
+    "question": "What are the three complexity tiers defined in the LLM Cost Autopilot?",
+    "expected_answer": "Tier 1 (simple): reformatting, extraction, basic Q&A; Tier 2 (moderate): summarization, classification, structured analysis; Tier 3 (complex): multi-step reasoning, creative generation, nuanced judgment.",
+    "expected_sources": [
+      "BASWE__15_AI_Engineering_Projects_Guide.docx"
+    ]
+  },
+  {
+    "id": 3,
+    "question": "Which database does the Semantic Caching Layer use for caching?",
+    "expected_answer": "It uses Redis with RedisVL or Qdrant for sub-millisecond similarity lookups.",
+    "expected_sources": [
+      "BASWE__15_AI_Engineering_Projects_Guide.docx"
+    ]
+  },
+  {
+    "id": 4,
+    "question": "What is the Reciprocal Rank Fusion weight in hybrid retrieval?",
+    "expected_answer": "The weight is typically configurable, such as 0.7 for dense and 0.3 for sparse retrieval, which fuses vector search and keyword match rankings.",
+    "expected_sources": [
+      "BASWE__15_AI_Engineering_Projects_Guide.docx"
+    ]
+  },
+  {
+    "id": 5,
+    "question": "Why does Project 1 run prompt evaluation continuously?",
+    "expected_answer": "To prevent teams from shipping prompt changes blind and detect slow quality drift before bad outputs reach users in production.",
+    "expected_sources": [
+      "BASWE__15_AI_Engineering_Projects_Guide.docx"
+    ]
+  }
+]

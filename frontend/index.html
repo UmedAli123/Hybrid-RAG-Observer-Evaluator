@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid-RAG Observer | Advanced AI Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="glass-bg"></div>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i data-lucide="shield-check" class="logo-icon"></i>
+                <span class="logo-text">RAG<span class="accent-text">Observer</span></span>
+            </div>
+            
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" data-target="workspace">
+                    <i data-lucide="layout-dashboard"></i> Workspace
+                </a>
+                <a href="#" class="nav-item" data-target="evaluator">
+                    <i data-lucide="line-chart"></i> Evaluation Suite
+                </a>
+                <a href="#" class="nav-item" data-target="documents">
+                    <i data-lucide="files"></i> Documents
+                </a>
+            </nav>
+            
+            <div class="status-panel">
+                <div class="status-indicator online"></div>
+                <div class="status-info">
+                    <p class="status-label">Pipeline Status</p>
+                    <p class="status-val">Ready</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Workspace Tab -->
+            <section id="workspace" class="tab-content active">
+                <header class="header">
+                    <div>
+                        <h1>Interactive RAG Workspace</h1>
+                        <p class="subtitle">Search, inspect retrieve-and-generate stages, and audit citations in real-time.</p>
+                    </div>
+                    <div class="model-badge">
+                        <i data-lucide="cpu"></i>
+                        <span>Generator: Llama-3 (Groq)</span>
+                    </div>
+                </header>
+
+                <div class="grid-workspace">
+                    <!-- Left Column: Controls & Ingestion -->
+                    <div class="workspace-column left">
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i data-lucide="sliders"></i>
+                                <h2>Retrieval Parameters</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="control-group">
+                                    <div class="slider-header">
+                                        <span class="label">Dense (Vector) Weight: <span id="val-dense">0.7</span></span>
+                                    </div>
+                                    <input type="range" id="slider-dense" min="0" max="1" step="0.05" value="0.7">
+                                </div>
+                                <div class="control-group">
+                                    <div class="slider-header">
+                                        <span class="label">Sparse (BM25) Weight: <span id="val-sparse">0.3</span></span>
+                                    </div>
+                                    <input type="range" id="slider-sparse" min="0" max="1" step="0.05" value="0.3">
+                                </div>
+                                <div class="control-group checkbox-group">
+                                    <label class="checkbox-container">
+                                        <input type="checkbox" id="chk-reranker" checked>
+                                        <span class="checkmark"></span>
+                                        Enable LLM Reranker (Llama-3.1-8B)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i data-lucide="file-up"></i>
+                                <h2>Document Ingestion</h2>
+                            </div>
+                            <div class="card-body">
+                                <div class="drop-zone" id="drop-zone">
+                                    <i data-lucide="cloud-lightning" class="drop-icon"></i>
+                                    <p>Drag files here or <span>browse</span></p>
+                                    <input type="file" id="file-input" style="display: none;" accept=".txt,.md,.json,.docx">
+                                </div>
+                                <div class="control-group mt-15">
+                                    <label class="label" for="select-strategy">Chunking Strategy</label>
+                                    <select id="select-strategy" class="glass-select">
+                                        <option value="structural">Structural (Markdown Heading Splitting)</option>
+                                        <option value="fixed">Fixed-Size Chunks (500 chars / 100 overlap)</option>
+                                        <option value="semantic">Semantic Chunks (Sentence cosine threshold)</option>
+                                    </select>
+                                </div>
+                                <div id="ingest-feedback" class="feedback-msg"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Query & Response -->
+                    <div class="workspace-column right">
+                        <div class="card glass-card query-card">
+                            <div class="query-input-wrapper">
+                                <input type="text" id="query-input" placeholder="Ask a question about the projects or guidelines..." value="What is the Model Regression Detection System?">
+                                <button id="btn-submit-query" class="btn-primary">
+                                    <span>Run Query</span>
+                                    <i data-lucide="arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="loader" class="loader-wrapper hidden">
+                            <div class="orbit-spinner">
+                                <div class="orbit"></div>
+                                <div class="orbit"></div>
+                                <div class="orbit"></div>
+                            </div>
+                            <p>Executing Hybrid RAG Pipeline stages...</p>
+                        </div>
+
+                        <div id="query-results" class="results-layout hidden">
+                            <!-- Answer & Metric Box -->
+                            <div class="answer-section">
+                                <div class="card glass-card">
+                                    <div class="card-header">
+                                        <i data-lucide="sparkles"></i>
+                                        <h2>Grounded Answer</h2>
+                                    </div>
+                                    <div class="card-body answer-body" id="answer-content">
+                                        <!-- Rendered MD with citations -->
+                                    </div>
+                                </div>
+
+                                <div class="card glass-card metrics-card">
+                                    <div class="card-header">
+                                        <i data-lucide="award"></i>
+                                        <h2>Confidence Scorecard</h2>
+                                    </div>
+                                    <div class="card-body metrics-grid">
+                                        <div class="metric-circle-container">
+                                            <svg class="progress-ring" width="80" height="80">
+                                                <circle class="progress-ring-circle-bg" stroke="#1f293d" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                                <circle class="progress-ring-circle" id="metric-composite" stroke="url(#gradient-accent)" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                            </svg>
+                                            <div class="metric-val" id="val-composite">0%</div>
+                                            <span class="metric-label">Composite</span>
+                                        </div>
+                                        <div class="metric-circle-container">
+                                            <svg class="progress-ring" width="80" height="80">
+                                                <circle class="progress-ring-circle-bg" stroke="#1f293d" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                                <circle class="progress-ring-circle" id="metric-faithfulness" stroke="#10b981" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                            </svg>
+                                            <div class="metric-val" id="val-faithfulness">0%</div>
+                                            <span class="metric-label">Groundedness</span>
+                                        </div>
+                                        <div class="metric-circle-container">
+                                            <svg class="progress-ring" width="80" height="80">
+                                                <circle class="progress-ring-circle-bg" stroke="#1f293d" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                                <circle class="progress-ring-circle" id="metric-relevance" stroke="#3b82f6" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                            </svg>
+                                            <div class="metric-val" id="val-relevance">0%</div>
+                                            <span class="metric-label">Relevance</span>
+                                        </div>
+                                        <div class="metric-circle-container">
+                                            <svg class="progress-ring" width="80" height="80">
+                                                <circle class="progress-ring-circle-bg" stroke="#1f293d" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                                <circle class="progress-ring-circle" id="metric-completeness" stroke="#f59e0b" stroke-dasharray="213.6" stroke-dashoffset="213.6" stroke-width="6" fill="transparent" r="34" cx="40" cy="40"/>
+                                            </svg>
+                                            <div class="metric-val" id="val-completeness">0%</div>
+                                            <span class="metric-label">Completeness</span>
+                                        </div>
+                                    </div>
+                                    <div class="metric-footer" id="auditor-summary">
+                                        <!-- Warnings of unsupported claims -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Pipeline Inspector (Tabbed view of chunks) -->
+                            <div class="inspector-section">
+                                <div class="card glass-card inspector-card">
+                                    <div class="inspector-tabs">
+                                        <button class="tab-btn active" data-tab="tab-dense">Dense</button>
+                                        <button class="tab-btn" data-tab="tab-sparse">Sparse</button>
+                                        <button class="tab-btn" data-tab="tab-fusion">Fusion (RRF)</button>
+                                        <button class="tab-btn" data-tab="tab-final">Final Reranked</button>
+                                    </div>
+                                    <div class="card-body inspector-body" id="inspector-tabs-content">
+                                        <!-- Tab: Dense -->
+                                        <div id="tab-dense" class="tab-pane active">
+                                            <div class="chunk-list" id="dense-chunks-container"></div>
+                                        </div>
+                                        <!-- Tab: Sparse -->
+                                        <div id="tab-sparse" class="tab-pane">
+                                            <div class="chunk-list" id="sparse-chunks-container"></div>
+                                        </div>
+                                        <!-- Tab: Fusion -->
+                                        <div id="tab-fusion" class="tab-pane">
+                                            <div class="chunk-list" id="fusion-chunks-container"></div>
+                                        </div>
+                                        <!-- Tab: Final -->
+                                        <div id="tab-final" class="tab-pane">
+                                            <div class="chunk-list" id="final-chunks-container"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evaluation Tab -->
+            <section id="evaluator" class="tab-content">
+                <header class="header">
+                    <div>
+                        <h1>RAG Evaluation Suite</h1>
+                        <p class="subtitle">Measure model accuracy, faithfulness, recall, and latency using a golden Q&A dataset.</p>
+                    </div>
+                    <button id="btn-run-eval" class="btn-primary">
+                        <i data-lucide="play"></i>
+                        <span>Run Full Evaluation</span>
+                    </button>
+                </header>
+
+                <div class="grid-eval">
+                    <!-- Left: Metrics Dashboard -->
+                    <div class="card glass-card eval-summary-card">
+                        <div class="card-header">
+                            <i data-lucide="bar-chart-2"></i>
+                            <h2>Recent Run Metrics</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="eval-metrics-grid" id="eval-summary-stats">
+                                <div class="eval-stat-box">
+                                    <span class="stat-num" id="eval-stat-correct">--</span>
+                                    <span class="stat-label">Average Correctness</span>
+                                </div>
+                                <div class="eval-stat-box">
+                                    <span class="stat-num" id="eval-stat-faithful">--</span>
+                                    <span class="stat-label">Average Faithfulness</span>
+                                </div>
+                                <div class="eval-stat-box">
+                                    <span class="stat-num" id="eval-stat-recall">--</span>
+                                    <span class="stat-label">Retrieval Recall Rate</span>
+                                </div>
+                                <div class="eval-stat-box">
+                                    <span class="stat-num" id="eval-stat-latency">--</span>
+                                    <span class="stat-label">Average Latency</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Strategy Comparer Interface -->
+                            <div class="strategy-comparer-container">
+                                <h3>Compare Chunking Strategies</h3>
+                                <p class="desc">Runs the evaluation suite across three chunking strategies (Fixed vs. Structural vs. Semantic) and compares performance metrics.</p>
+                                <div class="comparer-actions mt-15">
+                                    <button id="btn-compare-strategies" class="btn-secondary">
+                                        <i data-lucide="shuffle"></i> Run Comparison
+                                    </button>
+                                </div>
+                                <div id="strategy-compare-loader" class="mini-loader hidden">
+                                    <div class="dots-spinner"><div></div><div></div><div></div></div>
+                                    <span>Running comparative tests, this may take 1-2 minutes...</span>
+                                </div>
+                                <div id="strategy-compare-results" class="comparison-results-wrapper mt-15 hidden">
+                                    <!-- Dynamic comparison table -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Test Cases -->
+                    <div class="card glass-card eval-testcases-card">
+                        <div class="card-header">
+                            <i data-lucide="check-square"></i>
+                            <h2>Golden Q&A Dataset</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="add-testcase-form">
+                                <h3>Add Custom Test Case</h3>
+                                <div class="form-row">
+                                    <input type="text" id="eval-add-q" placeholder="Enter test question...">
+                                    <input type="text" id="eval-add-a" placeholder="Enter expected ground truth answer...">
+                                </div>
+                                <div class="form-row mt-10">
+                                    <input type="text" id="eval-add-sources" placeholder="Expected source filenames (comma-separated)...">
+                                    <button id="btn-add-testcase" class="btn-secondary">Add Case</button>
+                                </div>
+                            </div>
+                            
+                            <div class="testcases-list-wrapper mt-20">
+                                <h3>Active Golden Dataset</h3>
+                                <div class="testcases-list" id="testcases-container"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card glass-card eval-detailed-results mt-20 hidden" id="eval-detailed-results-card">
+                    <div class="card-header">
+                        <i data-lucide="list"></i>
+                        <h2>Detailed Test Run Outputs</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="results-table-wrapper">
+                            <table class="results-table" id="eval-results-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Question</th>
+                                        <th>Correctness</th>
+                                        <th>Faithfulness</th>
+                                        <th>Recall</th>
+                                        <th>Latency (s)</th>
+                                        <th>View Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Documents Tab -->
+            <section id="documents" class="tab-content">
+                <header class="header">
+                    <div>
+                        <h1>Ingested Document Corpus</h1>
+                        <p class="subtitle">Browse and manage indexed files. Clear indexes to reset the workspace.</p>
+                    </div>
+                    <button id="btn-clear-db" class="btn-danger">
+                        <i data-lucide="trash-2"></i>
+                        <span>Clear All Indexes</span>
+                    </button>
+                </header>
+
+                <div class="card glass-card">
+                    <div class="card-header">
+                        <i data-lucide="folder"></i>
+                        <h2>Indexed Documents</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="doc-list-wrapper">
+                            <div class="doc-grid" id="doc-grid-container">
+                                <!-- Dynamic documents list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Detailed Test Result -->
+    <div id="detail-modal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>Evaluation Case Details</h2>
+                <button class="modal-close-btn" id="btn-close-modal"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body" id="modal-body-content">
+                <!-- Dynamic evaluation case details -->
+            </div>
+        </div>
+    </div>
+
+    <!-- SVG Gradients -->
+    <svg width="0" height="0">
+        <defs>
+            <linearGradient id="gradient-accent" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#8b5cf6" />
+                <stop offset="100%" stop-color="#3b82f6" />
+            </linearGradient>
+        </defs>
+    </svg>
+
+    <script src="app.js"></script>
+</body>
+</html>
